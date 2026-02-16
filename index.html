@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Саша Пердушка — Герой Майнкрафта</title>
+  <style>
+    :root {
+      /* Minecraft‑подобная палитра */
+      --color-sky-top: #7fd3ff;
+      --color-sky: #9ee3ff;
+      --color-sky-soft: #c9f1ff;
+      --color-grass: #3da640;
+      --color-grass-dark: #2b7a34;
+      --color-dirt: #6b4423;
+      --color-dirt-dark: #3e2616;
+      --color-stone: #3f3f46;
+      --color-card: transparent;
+      --color-card-soft: transparent;
+      --color-text-main: #f9fafb;
+      --color-text-muted: #e5e7eb;
+      --color-accent: #facc15;
+      --color-accent-dark: #b45309;
+      --border-strong: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--color-text-main);
+      /* Небо → трава → земля */
+      background:
+        linear-gradient(
+          to bottom,
+          var(--color-sky-top) 0,
+          var(--color-sky) 28%,
+          var(--color-sky-soft) 38%,
+          var(--color-grass) 39%,
+          var(--color-grass-dark) 52%,
+          var(--color-dirt) 60%,
+          var(--color-dirt-dark) 100%
+        );
+      /* Лёгкая «пиксельная» сетка поверх */
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(
+          to bottom,
+          var(--color-sky-top) 0,
+          var(--color-sky) 28%,
+          var(--color-sky-soft) 38%,
+          var(--color-grass) 39%,
+          var(--color-grass-dark) 52%,
+          var(--color-dirt) 60%,
+          var(--color-dirt-dark) 100%
+        );
+      background-size:
+        16px 16px,
+        16px 16px,
+        100% 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .page {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .decor-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .decor-column {
+      position: absolute;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .decor-column.left {
+      left: 0;
+      transform: translateX(-40%);
+    }
+
+    .decor-column.right {
+      right: 0;
+      transform: translateX(40%);
+    }
+
+    .block {
+      width: 42px;
+      height: 42px;
+      box-shadow:
+        0 0 0 3px #000,
+        0 5px 0 0 #000,
+        0 6px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .block.stone {
+      background-color: #4b5563;
+    }
+
+    .block.dirt {
+      background-color: var(--color-dirt);
+    }
+
+    .block.grass {
+      background:
+        linear-gradient(to bottom, #4ade80 0, #22c55e 40%, var(--color-grass-dark) 100%);
+    }
+
+    .block.leaves {
+      background:
+        linear-gradient(135deg, #166534 0, #22c55e 35%, #16a34a 70%, #15803d 100%);
+    }
+
+    .block.log {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #78350f 0,
+          #92400e 6px,
+          #451a03 6px,
+          #451a03 8px
+        );
+    }
+
+    .decor-floating {
+      position: absolute;
+      top: 18%;
+      right: 8%;
+      display: flex;
+      gap: 4px;
+    }
+
+    .decor-floating .block {
+      width: 28px;
+      height: 28px;
+      box-shadow:
+        0 0 0 2px #000,
+        0 4px 0 0 #000,
+        0 5px 5px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes card-glow {
+      0% {
+        opacity: 0.35;
+        transform: scale(1);
+        box-shadow:
+          0 0 18px rgba(250, 204, 21, 0.6),
+          0 0 36px rgba(52, 211, 153, 0.4);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.03);
+        box-shadow:
+          0 0 26px rgba(250, 204, 21, 0.9),
+          0 0 60px rgba(52, 211, 153, 0.8);
+      }
+      100% {
+        opacity: 0.35;
+        transform: scale(1);
+        box-shadow:
+          0 0 18px rgba(250, 204, 21, 0.6),
+          0 0 36px rgba(52, 211, 153, 0.4);
+      }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background-color: var(--color-card-soft);
+      border: 4px solid var(--color-dirt-dark);
+      box-shadow:
+        0 0 0 4px rgba(0, 0, 0, 0.45),
+        0 14px 0 0 #000,
+        0 18px 20px rgba(0, 0, 0, 0.6);
+      padding: 20px 18px 18px;
+      color: var(--color-text-main);
+      /* Без сглаживания для лёгкого «пиксельного» ощущения */
+      image-rendering: pixelated;
+      overflow: visible;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 0;
+      background:
+        radial-gradient(circle at 0 0, rgba(250, 204, 21, 0.6), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(52, 211, 153, 0.6), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(253, 186, 116, 0.6), transparent 60%);
+      filter: blur(8px);
+      opacity: 0.6;
+      z-index: -1;
+      pointer-events: none;
+      animation: card-glow 3.4s ease-in-out infinite;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 26px 28px 24px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--color-text-muted);
+    }
+
+    .card-header-title {
+      padding: 4px 10px;
+      border: 3px solid var(--border-strong);
+      background:
+        linear-gradient(to bottom, #facc15, #f97316);
+      color: #1f2937;
+      font-weight: 700;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .card-header-tag {
+      padding: 4px 10px;
+      border: 3px solid var(--border-strong);
+      background:
+        linear-gradient(to bottom, #4ade80, #16a34a);
+      color: #052e16;
+      font-weight: 600;
+    }
+
+    .hero {
+      border: 3px solid var(--color-dirt-dark);
+      background-color: rgba(15, 23, 42, 0.96);
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.85) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.85) 1px, transparent 1px),
+        linear-gradient(to bottom, #111827 0, #020617 100%);
+      background-size:
+        14px 14px,
+        14px 14px,
+        100% 100%;
+      padding: 18px 14px;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 22px 20px;
+      }
+    }
+
+    .hero-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 768px) {
+      .hero-grid {
+        flex-direction: row;
+        align-items: center;
+        gap: 24px;
+      }
+    }
+
+    .hero-text {
+      flex: 2;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--color-text-muted);
+      margin-bottom: 8px;
+    }
+
+    .hero-name {
+      font-size: clamp(28px, 5vw, 36px);
+      line-height: 1.1;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-name span {
+      color: var(--color-accent);
+    }
+
+    .hero-role {
+      font-size: 16px;
+      color: var(--color-text-muted);
+      margin-bottom: 10px;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-description {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--color-text-main);
+      margin-bottom: 14px;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      border: 3px solid var(--border-strong);
+      background: linear-gradient(to bottom, #fef9c3, #facc15);
+      color: #1f2937;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow:
+        0 4px 0 #000,
+        0 0 0 2px var(--border-strong);
+      transition: transform 80ms ease, box-shadow 80ms ease, filter 80ms ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow:
+        0 6px 0 #000,
+        0 0 0 2px var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #000,
+        0 0 0 2px var(--border-strong);
+    }
+
+    .hero-media {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .avatar-frame {
+      width: min(240px, 70vw);
+      aspect-ratio: 1 / 1;
+      background-color: var(--color-stone);
+      border: 4px solid #000;
+      box-shadow:
+        0 0 0 4px var(--color-dirt-dark),
+        0 10px 0 0 #000,
+        0 18px 18px rgba(0, 0, 0, 0.85);
+      padding: 6px;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .avatar-inner {
+      border: 4px solid var(--color-dirt);
+      background-color: #000;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .about {
+      margin-top: 22px;
+      border: 3px solid var(--color-dirt-dark);
+      background-color: rgba(15, 23, 42, 0.98);
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, #020617 0, #111827 60%, #020617 100%);
+      background-size:
+        14px 14px,
+        14px 14px,
+        100% 100%;
+      padding: 18px 14px 16px;
+    }
+
+    @media (min-width: 768px) {
+      .about {
+        margin-top: 26px;
+        padding: 20px 20px 18px;
+      }
+    }
+
+    .about-title {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      margin-bottom: 12px;
+      color: var(--color-accent);
+    }
+
+    .about-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--color-text-main);
+    }
+
+    .about-body p {
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+    }
+
+    .footer {
+      margin-top: 16px;
+      font-size: 11px;
+      text-align: right;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 18px 10px;
+      }
+
+      .card {
+        padding: 18px 14px 16px;
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .hero {
+        padding: 16px 12px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .footer {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="decor-layer" aria-hidden="true">
+      <div class="decor-column left">
+        <div class="block stone"></div>
+        <div class="block dirt"></div>
+        <div class="block grass"></div>
+        <div class="block leaves"></div>
+      </div>
+      <div class="decor-column right">
+        <div class="block dirt"></div>
+        <div class="block grass"></div>
+        <div class="block log"></div>
+        <div class="block leaves"></div>
+      </div>
+      <div class="decor-floating">
+        <div class="block stone"></div>
+        <div class="block grass"></div>
+      </div>
+    </div>
+
+    <main class="card" aria-label="Личная визитка Саши Пердушки в стиле Minecraft">
+      <header class="card-header">
+        <div class="card-header-title">Саша Пердушка</div>
+        <div class="card-header-tag">герой майнкрафта · личная визитка</div>
+      </header>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-grid">
+          <div class="hero-text">
+            <p class="hero-kicker">кубический привет</p>
+            <h1 class="hero-name" id="hero-title">
+              Саша <span>Пердушка</span>
+            </h1>
+            <p class="hero-role">
+              Герой Майнкрафта, шахматист и мастер пердуха.
+            </p>
+            <p class="hero-description">
+              Живу в кубическом мире, где алмазы сами прыгают в инвентарь, соперники
+              сдаются ещё до первого хода, а пердуха слышна с другого конца карты.
+            </p>
+            <div class="hero-actions">
+              <a class="btn" href="#about">узнать обо мне</a>
+            </div>
+          </div>
+
+          <div class="hero-media" aria-hidden="true">
+            <div class="avatar-frame">
+              <div class="avatar-inner">
+                <img
+                  src="avatar-sasha-minecraft.png"
+                  alt="Пиксельный портрет Саши Пердушки в большой шляпе"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <h2 class="about-title" id="about-title">о себе</h2>
+        <div class="about-body">
+          <p>
+            Я — Саша Пердушка, тот самый герой Майнкрафта, который никогда не идёт по
+            прямой, если можно прокопать тоннель. Люблю часами бродить по шахтам,
+            собирать ресурсы и строить такие коробки, что жители деревни до сих пор
+            спорят, это дом, бункер или очередная пердуха-платформа.
+          </p>
+          <p>
+            Когда не копаюсь в блоках, заряжаю мозг шахматами: тут тоже нужно думать
+            на несколько ходов вперёд, как в Майнкрафте — только вместо крипера перед
+            тобой сидит живой человек. Иногда получается красиво: ставлю мат так же
+            уверенно, как ставлю верстак в первый день выживания.
+          </p>
+          <p>
+            Обожаю сладкое и могу легко обменять стак железа на хороший кусок торта.
+            Маму, конечно, лучше бы слушать, но гораздо интереснее слушать звук
+            выбитых блоков и собственную пердуху, разлетающуюся по кубическому миру.
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        личная визитка · minecraft edition
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
+
